@@ -1,0 +1,129 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(DevelopmentPlansApp());
+
+class DevelopmentPlansApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Development Plans',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: PlansHomePage(),
+    );
+  }
+}
+
+class Plan {
+  String title;
+  String description;
+
+  Plan({required this.title, required this.description});
+}
+
+class PlansHomePage extends StatefulWidget {
+  @override
+  _PlansHomePageState createState() => _PlansHomePageState();
+}
+
+class _PlansHomePageState extends State<PlansHomePage> {
+  List<Plan> _plans = [];
+
+  final _titleController = TextEditingController();
+  final _descriptionController = TextEditingController();
+
+  void _addPlan() {
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: Text('Add Development Plan'),
+          content: SingleChildScrollView(
+            child: Column(
+              children: [
+                TextField(
+                  controller: _titleController,
+                  decoration: InputDecoration(labelText: 'Title'),
+                ),
+                TextField(
+                  controller: _descriptionController,
+                  decoration: InputDecoration(labelText: 'Description'),
+                  maxLines: 3,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                _titleController.clear();
+                _descriptionController.clear();
+                Navigator.of(ctx).pop();
+              },
+              child: Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final enteredTitle = _titleController.text.trim();
+                final enteredDescription = _descriptionController.text.trim();
+                if (enteredTitle.isEmpty || enteredDescription.isEmpty) return;
+
+                setState(() {
+                  _plans.add(Plan(title: enteredTitle, description: enteredDescription));
+                });
+                _titleController.clear();
+                _descriptionController.clear();
+                Navigator.of(ctx).pop();
+              },
+              child: Text('Add'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _removePlan(int index) {
+    setState(() {
+      _plans.removeAt(index);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Personal Development Plans'),
+      ),
+      body: _plans.isEmpty
+          ? Center(
+              child: Text(
+              'No plans yet. Press + to add one.',
+              style: TextStyle(fontSize: 18),
+            ))
+          : ListView.builder(
+              itemCount: _plans.length,
+              itemBuilder: (ctx, index) {
+                final plan = _plans[index];
+                return Card(
+                  margin: EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+                  child: ListTile(
+                    title: Text(plan.title),
+                    subtitle: Text(plan.description),
+                    trailing: IconButton(
+                      icon: Icon(Icons.delete, color: Colors.red),
+                      onPressed: () => _removePlan(index),
+                    ),
+                  ),
+                );
+              },
+            ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _addPlan,
+        child: Icon(Icons.add),
+        tooltip: 'Add Plan',
+      ),
+    );
+  }
+}
